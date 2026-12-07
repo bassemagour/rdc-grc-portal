@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raya Data Center (RDC) — Enterprise GRC Questionnaire &amp; Assessment Portal</title>
+  <style>
+    :root {
+      --navy-dark: #0a1e30;
+      --navy-med: #163756;
+      --slate: #295985;
+      --gold: #c79b26;
+      --gold-light: #faf3e0;
+      --bg: #edf2f7;
+      --card: #ffffff;
+      --border: #d4dfe9;
+      --text: #1e293b;
+      --muted: #5a687a;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-med) 100%);
+      color: #fff;
+      padding: 14px 24px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.78rem; color: var(--gold-light); margin-top: 2px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .file-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-gold:hover { background: #d9ac32; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-glass { background: rgba(255,255,255,0.13); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-glass:hover { background: rgba(255,255,255,0.24); }
+    .btn-red { background: #fee2e2; color: #991b1b; }
+    .btn-red:hover { background: #fecaca; }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy-dark);
+      color: #fff;
+      border-left: 4px solid var(--gold);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 2000;
+    }
+    #toast.show { opacity: 1; }
+
+    .container { max-width: 1380px; margin: 20px auto; padding: 0 18px 60px; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: #fff;
+      color: var(--navy-med);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--navy-dark);
+      color: #fff;
+      border-color: var(--navy-dark);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(10,30,48,0.04);
+    }
+    .card-head {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--gold-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 1.45rem; font-weight: 800; color: var(--navy-dark); }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    .dbar { margin-bottom: 8px; }
+    .dbar-top { display: flex; justify-content: space-between; font-size: 0.79rem; font-weight: 600; margin-bottom: 3px; }
+    .dbar-bg { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .dbar-fill { height: 100%; background: var(--slate); border-radius: 99px; transition: width 0.25s ease; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .filters select, .filters input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .filters input { flex: 1; min-width: 220px; }
+
+    .q-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--slate);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .q-item.st-comp { border-left-color: var(--green); }
+    .q-item.st-part { border-left-color: var(--amber); }
+    .q-item.st-gap { border-left-color: var(--red); }
+
+    .q-bar {
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .q-bar:hover { background: #f8fafc; }
+
+    .q-bar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 250px; }
+    .tag-id { background: var(--navy-dark); color: #fff; font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+    .tag-dom { background: #e2e8f0; color: var(--navy-med); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+    .tag-stage { background: var(--gold-light); color: #785a0a; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+    .q-title { font-size: 0.93rem; font-weight: 600; color: var(--text); }
+
+    .q-bar-right { display: flex; align-items: center; gap: 8px; }
+    .pill-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .st-comp .pill-status { background: var(--green-bg); color: var(--green); }
+    .st-part .pill-status { background: var(--amber-bg); color: var(--amber); }
+    .st-gap .pill-status { background: var(--red-bg); color: var(--red); }
+
+    .arrow { font-size: 0.85rem; color: var(--muted); transition: transform 0.2s ease; }
+    .q-item.open .arrow { transform: rotate(180deg); }
+
+    .q-body {
+      display: none;
+      padding: 16px 18px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+    .q-item.open .q-body { display: block; }
+
+    .q-question-full {
+      font-size: 0.92rem;
+      color: var(--navy-dark);
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .q-reg-line { font-size: 0.79rem; color: var(--muted); margin-bottom: 12px; }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) { .choice-row { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .choice-row { grid-template-columns: 1fr; } }
+
+    .c-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: block;
+    }
+    .c-btn small { display: block; font-weight: 400; font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .c-btn.sel-comp { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .c-btn.sel-part { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+    .c-btn.sel-gap { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+    .c-btn.sel-na { border-color: #64748b; background: #e2e8f0; color: #334155; }
+
+    .inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 220px;
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .inputs-row { grid-template-columns: 1fr; } }
+
+    .in-group label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 4px; }
+    .in-group textarea, .in-group input, .in-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .in-group textarea { min-height: 66px; resize: vertical; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--navy-dark); color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+
+    .badge-prio { padding: 3px 8px; border-radius: 4px; font-size: 0.73rem; font-weight: 700; display: inline-block; }
+    .p-crit { background: var(--red-bg); color: var(--red); }
+    .p-high { background: var(--amber-bg); color: var(--amber); }
+
+    @media print {
+      header, .nav-tabs, .filters, .toolbar { display: none !important; }
+      .tab-pane { display: block !important; }
+      .q-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>RAYA DATA CENTER (RDC) — ENTERPRISE GRC QUESTIONNAIRE &amp; ASSESSMENT PORTAL</h1>
+    <p>Interactive Discovery, Compliance Scoring &amp; Mitigation Engine | ISO 27001 • NIST CSF 2.0 • PCI DSS • Egypt PDPL • CBE • FRA • NTRA</p>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="btn-gold" onclick="loadSampleDemo()">Load Sample BFSI Audit</button>
+    <button type="button" class="btn-glass" onclick="toggleAllBars(true)">Expand All</button>
+    <button type="button" class="btn-glass" onclick="toggleAllBars(false)">Collapse All</button>
+    <button type="button" class="btn-green" onclick="openResultsTab()">View Final Score &amp; Mitigation Plan</button>
+    <button type="button" class="btn-glass" onclick="exportCSVReport()">Export CSV</button>
+    <button type="button" class="btn-glass" onclick="exportJSONBackup()">Export JSON</button>
+    <label class="file-btn btn-glass">
+      Import JSON
+      <input type="file" id="fileImportJson" accept=".json" style="display:none;" onchange="importJSONBackup(event)" />
+    </label>
+    <button type="button" class="btn-red" onclick="resetPortal()">Reset</button>
+  </div>
+</header>
+
+<div id="toast">Action completed</div>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn active" data-tab="tab-assess" onclick="switchTab('tab-assess')">1. GRC Questionnaire &amp; Assessment (24 Controls)</button>
+    <button type="button" class="tab-btn" data-tab="tab-results" onclick="switchTab('tab-results')">2. Final Score, Domain Scorecard &amp; Mitigation Plan</button>
+    <button type="button" class="tab-btn" data-tab="tab-rubric" onclick="switchTab('tab-rubric')">3. Maturity Rubric &amp; RDC Commercial Bundles</button>
+  </div>
+
+  <!-- TAB 1: QUESTIONNAIRE & ASSESSMENT -->
+  <div id="tab-assess" class="tab-pane active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">Client Engagement &amp; Regulatory Profile</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Client Legal Entity Name</label>
+            <input type="text" id="clientName" placeholder="e.g., Nile Digital Finance S.A.E." oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>Primary Regulator(s) in Scope</label>
+            <input type="text" id="clientRegulator" placeholder="e.g., CBE / FRA / NTRA / Law 151/2020" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>Target Frameworks / Certifications</label>
+            <input type="text" id="clientStandards" placeholder="e.g., ISO 27001:2022, PCI DSS v4.0.1, SOC 2" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>Client Executive Sponsor</label>
+            <input type="text" id="clientSponsor" placeholder="e.g., CISO / CIO / Head of Risk" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>Current Infrastructure / RDC Footprint</label>
+            <select id="clientFootprint" onchange="saveState()">
+              <option value="Net-New Prospect">Net-New Prospect (On-Prem / Hyperscaler)</option>
+              <option value="RDC Colocation">Existing RDC Colocation Client</option>
+              <option value="RDC Sovereign / Private Cloud">Existing RDC Sovereign / Private Cloud</option>
+              <option value="RDC Managed Security (MSSP)">Existing RDC Managed Security Client</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>RDC GRC / Presales Lead</label>
+            <input type="text" id="rdcLead" value="Bassem Agour — Raya Data Center" oninput="saveState()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>Live GRC Compliance &amp; Maturity Telemetry</span>
+          <span id="liveRatingBadge" style="font-size:0.82rem; color:var(--navy-med);">Awaiting Assessment</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-num" id="kpiTotal">24</div>
+            <div class="kpi-lbl">Total Controls</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiAssessed">0</div>
+            <div class="kpi-lbl">Assessed</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiScore">0%</div>
+            <div class="kpi-lbl">Compliance Score</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiGaps" style="color:var(--red);">0</div>
+            <div class="kpi-lbl">Gaps Flagged</div>
+          </div>
+        </div>
+        <div id="liveDomainBars"></div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <select id="filterDomain" onchange="renderList()">
+        <option value="ALL">All 8 GRC Domains</option>
+      </select>
+      <select id="filterStage" onchange="renderList()">
+        <option value="ALL">All Intake Stages</option>
+        <option value="Stage 1: Scoping">Stage 1: Pre-Meeting Scoping</option>
+        <option value="Stage 2: Technical & Risk">Stage 2: Technical &amp; Risk Workshop</option>
+      </select>
+      <select id="filterStatus" onchange="renderList()">
+        <option value="ALL">All Statuses</option>
+        <option value="NOT_ASSESSED">Not Assessed</option>
+        <option value="COMPLIANT">Compliant (100%)</option>
+        <option value="PARTIAL">Partial (50%)</option>
+        <option value="GAP">Non-Compliant / Gap (0%)</option>
+        <option value="NA">Not Applicable</option>
+      </select>
+      <input type="text" id="filterSearch" placeholder="Search control ID, keyword, law (CBE, FRA, PDPL), or RDC solution..." oninput="renderList()" />
+    </div>
+
+    <div id="questionsList"></div>
+  </div>
+
+  <!-- TAB 2: FINAL SCORE & MITIGATION PLAN -->
+  <div id="tab-results" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <span>FINAL GRC COMPLIANCE SCORE &amp; PRIORITIZED MITIGATION PLAN</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-gold" onclick="copyMitigationPlan()">Copy Mitigation Plan</button>
+          <button type="button" class="btn-green" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="kpi-row" style="margin-bottom:20px;">
+        <div class="kpi">
+          <div class="kpi-num" id="resScore">0%</div>
+          <div class="kpi-lbl">Final Weighted Score</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num" id="resMaturity" style="font-size:1.15rem; padding-top:6px;">Level 0</div>
+          <div class="kpi-lbl">Overall Maturity Tier</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num" id="resCrit" style="color:var(--red);">0</div>
+          <div class="kpi-lbl">Critical Gaps (0%)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num" id="resPart" style="color:var(--amber);">0</div>
+          <div class="kpi-lbl">Partial Gaps (50%)</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.95rem; color:var(--navy-dark); margin-bottom:10px;">Domain Compliance Breakdown</h3>
+      <div id="resDomainBreakdown" class="form-grid" style="margin-bottom:22px;"></div>
+
+      <h3 style="font-size:0.95rem; color:var(--navy-dark); margin-bottom:10px;">Prioritized Remediation &amp; RDC Solution Roadmap</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:85px;">ID</th>
+              <th style="width:120px;">Severity</th>
+              <th style="width:22%;">Control &amp; Domain</th>
+              <th style="width:23%;">Recorded Gap / Client Notes</th>
+              <th style="width:27%;">Recommended Mitigation Action</th>
+              <th style="width:15%;">RDC Accelerator &amp; SLA</th>
+            </tr>
+          </thead>
+          <tbody id="mitigationBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RUBRIC & RDC CATALOG -->
+  <div id="tab-rubric" class="tab-pane">
+    <div class="card">
+      <div class="card-head">Evidence-Based GRC Scoring &amp; Maturity Rubric</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Choice / Score</th>
+            <th>Maturity Tier</th>
+            <th>Governance &amp; Policy Standard</th>
+            <th>Operational &amp; Technical Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Compliant (100%)</strong></td><td>Level 3–5 (Defined to Optimized)</td><td>Approved policy, SOP, and RACI owner active and reviewed within 12 months.</td><td>Control operating consistently with verifiable logs, reports, or test evidence.</td></tr>
+          <tr><td><strong>Partial (50%)</strong></td><td>Level 2 (Developing)</td><td>Draft or outdated policy exists, or governance is informal across teams.</td><td>Technical tool partially deployed without full scope coverage or periodic review.</td></tr>
+          <tr><td><strong>Non-Compliant / Gap (0%)</strong></td><td>Level 1 (Initial / Ad Hoc)</td><td>No formal policy, charter, or assigned accountability exists.</td><td>Control missing or major audit/regulatory nonconformity identified.</td></tr>
+          <tr><td><strong>Not Applicable</strong></td><td>Excluded</td><td>Excluded from score calculation due to legal/technical boundary.</td><td>Documented justification required in Statement of Applicability (SoA).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Raya Data Center (RDC) GRC &amp; Managed Security Solutions Catalog</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Client Gap Pattern</th>
+            <th>RDC GRC Consulting Deliverable</th>
+            <th>RDC Sovereign / MSSP Solution</th>
+            <th>Commercial Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Egypt Data Residency / CBE / FRA Gap</strong></td><td>Regulatory Cross-Mapping &amp; Data Flow Assessment</td><td>RDC Sovereign Cloud &amp; In-Country DRaaS</td><td>100% Egypt data sovereignty + Tier III, ISO 27001, PCI DSS attestations.</td></tr>
+          <tr><td><strong>Missing Policies, Risk Register &amp; SoA</strong></td><td>Full ISO 27001 / PDPL GRC Program Build</td><td>RDC vCISO &amp; Managed Compliance Retainer</td><td>Audit-ready governance in 90 days without full-time GRC hiring overhead.</td></tr>
+          <tr><td><strong>No 24/7 SOC or Vulnerability Program</strong></td><td>SOC Governance, IRP &amp; Escalation Playbooks</td><td>RDC 24/7 Managed SOC (Elastic SIEM + EDR + SOCRadar)</td><td>Immediate threat detection and log retention compliance with zero CAPEX.</td></tr>
+          <tr><td><strong>Shared Admin Passwords / Weak IAM</strong></td><td>IAM / PAM Policy &amp; Quarterly Access Review SOP</td><td>RDC Managed PAM (BeyondTrust)</td><td>Eliminates shared privileged credentials with full session recording.</td></tr>
+          <tr><td><strong>Unclassified PII / Data Exfiltration Risk</strong></td><td>Data Classification Policy &amp; Privacy RoPA</td><td>RDC Managed DLP (Fortra / Forcepoint) + FortiSASE</td><td>Blocks unauthorized data leakage across endpoints, email, and remote users.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Saved</div>
+
+<script>
+const CONTROLS = [
+  { id: "GOV-01", domain: "1. Governance & Strategy", stage: "Stage 1: Scoping", title: "GRC Charter, Executive Sponsorship & Three Lines Model", question: "Does executive management sponsor a formal GRC Charter defining Three Lines of Defense accountability across IT, Security, Operations, and Legal?", reg: "ISO 27001 Cl. 5.1–5.3 | NIST CSF 2.0 GV.OC | COBIT 2019", grc: "GRC Charter & RACI Governance Matrix", tech: "RDC vCISO & Governance Advisory", mitigation: "Establish a Board/MD-approved GRC Charter defining clear RACI ownership across Line 1 (IT/Ops), Line 2 (GRC/Risk), and Line 3 (Internal Audit).", sla: "0–30 Days" },
+  { id: "GOV-02", domain: "1. Governance & Strategy", stage: "Stage 1: Scoping", title: "Enterprise Security Policy & SOP Suite (Document Control)", question: "Do you maintain an executive-approved suite of InfoSec policies and SOPs (Access, Incident, Change, Acceptable Use, Classification) reviewed annually?", reg: "ISO 27001 Cl. 5.2 & 7.5 | NIST CSF 2.0 GV.PO", grc: "Complete Enterprise Policy & SOP Library (24 Docs)", tech: "RDC GRC Documentation & Compliance Portal", mitigation: "Draft, approve, and publish a version-controlled InfoSec policy suite mapped to ISO 27001 and local Egyptian regulations with mandatory annual reviews.", sla: "0–30 Days" },
+  { id: "GOV-03", domain: "1. Governance & Strategy", stage: "Stage 1: Scoping", title: "Organizational & Technical Scope Boundary Definition", question: "Are legal entities, physical sites, cloud environments, and Cardholder Data Environments (CDE) clearly bounded for GRC and audit scope?", reg: "ISO 27001 Cl. 4.3 | PCI DSS Req. 1 & 12", grc: "ISMS / PCI Scope Boundary & Data Flow Architecture", tech: "RDC Isolated Sovereign / PCI Compliant Zone", mitigation: "Document formal scope boundaries separating corporate IT, regulated financial workloads, and cardholder environments with network segmentation diagrams.", sla: "0–30 Days" },
+
+  { id: "REG-01", domain: "2. Regulatory & Legal Compliance", stage: "Stage 1: Scoping", title: "Egypt Statutory Compliance (PDPL Law 151/2020 & Law 175/2018)", question: "Have you mapped and implemented controls for Egypt Personal Data Protection Law No. 151/2020 and Anti-Cybercrime Law No. 175/2018?", reg: "Egypt Law 151/2020 | Egypt Law 175/2018", grc: "Egypt Statutory Compliance Register & Gap Report", tech: "RDC Sovereign Cloud (In-Country Data Residency)", mitigation: "Build a Statutory Obligations Register mapping Law 151/2020 privacy duties and Law 175/2018 log-retention rules into operational controls.", sla: "0–30 Days" },
+  { id: "REG-02", domain: "2. Regulatory & Legal Compliance", stage: "Stage 1: Scoping", title: "Sector Regulator Alignment (CBE, FRA, NTRA & Cross-Border)", question: "Are cloud hosting, outsourcing, and cybersecurity controls aligned with CBE, FRA, NTRA, or cross-border mandates (GDPR, SAMA, NCA)?", reg: "CBE Cybersecurity & Outsourcing | FRA Cloud Rules | NTRA", grc: "Unified Regulatory Cross-Mapping Matrix", tech: "RDC CBE/FRA-Approved Hosting & Attestation Pack", mitigation: "Align outsourcing contracts, SLA audit rights, and cloud hosting architecture with CBE/FRA/NTRA regulatory circulars and leverage RDC's certified infrastructure.", sla: "31–60 Days" },
+  { id: "REG-03", domain: "2. Regulatory & Legal Compliance", stage: "Stage 1: Scoping", title: "Statement of Applicability (SoA) & Internal Audit Readiness", question: "Do you maintain an up-to-date Statement of Applicability (SoA) and conduct independent internal audits prior to external certification?", reg: "ISO 27001 Cl. 6.1.3d & 9.2 | ISO 19011", grc: "Evidence-Backed SoA & Internal Audit Program", tech: "RDC Pre-Certification Audit & Gap Remediation", mitigation: "Complete a control-by-control Statement of Applicability and run an independent internal audit testing both design and operating effectiveness.", sla: "61–90 Days" },
+
+  { id: "RSK-01", domain: "3. Enterprise Risk Management", stage: "Stage 2: Technical & Risk", title: "5x5 Risk Assessment Methodology & Live Risk Register", question: "Have you performed a formal InfoSec Risk Assessment in the past 12 months and maintained a live Risk Register tied to approved risk appetite?", reg: "ISO 27001 Cl. 6.1.2 | ISO 27005 | ISO 31000", grc: "5x5 Risk Methodology, Register & Treatment Plan", tech: "RDC Continuous Risk Advisory & KRI Dashboard", mitigation: "Implement a quantitative/qualitative 5x5 risk register scoring inherent vs. residual risk with executive-approved risk appetite thresholds and tracked owners.", sla: "0–30 Days" },
+  { id: "RSK-02", domain: "3. Enterprise Risk Management", stage: "Stage 2: Technical & Risk", title: "Formal Risk Exception & Acceptance Governance", question: "Is there a formal workflow requiring executive sign-off and compensating controls before any security standard can be bypassed?", reg: "ISO 27001 Cl. 6.1.3 | NIST CSF 2.0 GV.RM", grc: "Risk Exception & Compensating Control SOP", tech: "RDC Governance Workflow Automation", mitigation: "Enforce a documented risk acceptance workflow with mandatory expiration dates, compensating controls, and CISO/CRO sign-off.", sla: "31–60 Days" },
+  { id: "RSK-03", domain: "3. Enterprise Risk Management", stage: "Stage 2: Technical & Risk", title: "Executive GRC KPI / KRI Reporting", question: "Does senior leadership review monthly cybersecurity KPIs/KRIs (patch MTTR, open critical findings, control coverage, incident metrics)?", reg: "ISO 27001 Cl. 9.1 & 9.3 | COBIT 2019 MEA01", grc: "Board & Risk Committee KRI Dashboard Pack", tech: "RDC Managed GRC Reporting & Telemetry", mitigation: "Establish monthly management review dashboards tracking vulnerability MTTR, overdue audit findings, access review completion, and third-party risk.", sla: "31–60 Days" },
+
+  { id: "AST-01", domain: "4. Asset & Configuration Management", stage: "Stage 2: Technical & Risk", title: "Enterprise Hardware, Software, Cloud & Data CMDB", question: "Do you maintain an accurate, auto-discovered inventory of all servers, cloud workloads, endpoints, apps, and data owners?", reg: "ISO 27002 A.5.9 | CIS Controls v8.1 (1 & 2) | NIST ID.AM", grc: "Enterprise Asset & Criticality Register", tech: "RDC Managed Infrastructure & CMDB Discovery", mitigation: "Deploy automated asset discovery linked to a central CMDB tagging every hardware, software, and cloud asset with an owner and business criticality tier.", sla: "0–30 Days" },
+  { id: "AST-02", domain: "4. Asset & Configuration Management", stage: "Stage 2: Technical & Risk", title: "CIS Benchmark Hardening & Change Control (CAB)", question: "Are servers, databases, hypervisors, and network devices hardened to CIS Benchmarks and governed by formal Change Management?", reg: "ISO 27002 A.8.9 & A.8.32 | CIS Benchmarks | PCI DSS Req. 2", grc: "Secure Configuration Standards & Change SOP", tech: "RDC Hardened Cloud & Configuration Compliance Audit", mitigation: "Enforce CIS Benchmark gold images, automated configuration drift scanning, and documented Change Advisory Board (CAB) approvals for production changes.", sla: "31–60 Days" },
+
+  { id: "IAM-01", domain: "5. Identity & Access Management", stage: "Stage 2: Technical & Risk", title: "MFA Enforcement, RBAC & Quarterly Access Reviews", question: "Is phishing-resistant MFA enforced on all remote, cloud, and admin logins alongside RBAC and quarterly access recertifications?", reg: "ISO 27002 A.5.15–18 & A.8.5 | PCI DSS Req. 7 & 8", grc: "IAM Standard & Quarterly Access Review SOP", tech: "RDC Identity Governance & ZTNA Integration", mitigation: "Enforce MFA across 100% of remote and privileged access, implement least-privilege RBAC, and execute documented quarterly user access reviews.", sla: "0–30 Days" },
+  { id: "IAM-02", domain: "5. Identity & Access Management", stage: "Stage 2: Technical & Risk", title: "Privileged Access Management (PAM) & Session Recording", question: "Are root/admin credentials vaulted in a PAM solution with password rotation, just-in-time elevation, and full session logging?", reg: "ISO 27002 A.8.2 | NIST SP 800-53 AC-6 | CBE / FRA Rules", grc: "Privileged Access Governance Standard", tech: "RDC Managed PAM (BeyondTrust)", mitigation: "Eliminate shared admin accounts by onboarding privileged identities into a PAM vault with automated credential rotation and full session recording.", sla: "31–60 Days" },
+
+  { id: "DAT-01", domain: "6. Data Protection & Privacy", stage: "Stage 2: Technical & Risk", title: "Data Classification, Encryption & Data Loss Prevention (DLP)", question: "Are PII, cardholder, and financial datasets classified, encrypted (at rest & in transit), and protected by endpoint/network DLP?", reg: "Egypt Law 151/2020 | ISO 27002 A.5.12 & A.8.12 | PCI DSS Req. 3 & 4", grc: "Data Classification Policy & Encryption Standard", tech: "RDC Managed DLP (Fortra / Forcepoint)", mitigation: "Implement automated data discovery/classification, enforce AES-256 and TLS 1.3 encryption, and deploy DLP policies to block unauthorized data exfiltration.", sla: "31–60 Days" },
+  { id: "DAT-02", domain: "6. Data Protection & Privacy", stage: "Stage 2: Technical & Risk", title: "Record of Processing Activities (RoPA) & Data Residency", question: "Do you maintain a Privacy RoPA, retention/disposal schedule, and ensure regulated Egyptian data remains hosted in-country?", reg: "Egypt PDPL Law 151/2020 Art. 14 | ISO 27701 | CBE / FRA", grc: "Privacy RoPA, Retention Schedule & Transfer Assessment", tech: "RDC Sovereign Cloud & In-Country Backup Storage", mitigation: "Document a complete Record of Processing Activities (RoPA) and host regulated Egyptian datasets and backups on certified sovereign infrastructure in Egypt.", sla: "31–60 Days" },
+
+  { id: "SEC-01", domain: "7. SecOps, Network & Resilience", stage: "Stage 2: Technical & Risk", title: "Network Segmentation, WAF & Zero-Trust Remote Access (SASE)", question: "Are production, database, and CDE zones segmented by NGFW/WAF, and is remote access secured via Zero-Trust SASE?", reg: "ISO 27002 A.8.20–22 | ISO 27017 | PCI DSS Req. 1 & 6", grc: "Network Security & Zero-Trust Architecture Standard", tech: "RDC Sovereign FortiSASE & Managed NGFW/WAF", mitigation: "Enforce micro-segmentation between production, DB, and management tiers, protect web apps with WAF, and migrate remote users from VPN to SASE/ZTNA.", sla: "31–60 Days" },
+  { id: "SEC-02", domain: "7. SecOps, Network & Resilience", stage: "Stage 2: Technical & Risk", title: "24/7 SIEM/SOC Monitoring, EDR & Centralized Log Retention", question: "Are security logs centralized in a 24/7 SIEM/SOC with EDR coverage and tamper-proof retention meeting statutory timelines?", reg: "ISO 27002 A.8.15–16 | NIST CSF DE.CM | Law 175/2018", grc: "Logging, Monitoring & SOC Escalation SOP", tech: "RDC 24/7 Managed SOC (Elastic SIEM + EDR)", mitigation: "Onboard all critical servers, firewalls, AD/Entra, and cloud logs into a 24/7 Managed SOC with EDR containment and compliant log retention.", sla: "0–30 Days" },
+  { id: "SEC-03", domain: "7. SecOps, Network & Resilience", stage: "Stage 2: Technical & Risk", title: "Vulnerability Scanning, Patch SLAs & Annual Pentesting", question: "Do you run monthly vulnerability scans, enforce strict patch SLAs (Critical <= 7d), and perform annual independent pentests?", reg: "ISO 27002 A.8.8 | PCI DSS Req. 6 & 11 | CIS Control 7", grc: "Vulnerability & Patch Management Standard", tech: "RDC Managed Vulnerability & Penetration Testing", mitigation: "Establish continuous vulnerability scanning, enforce SLA-driven patching (Critical <= 7 days, High <= 14 days), and execute annual third-party pentests.", sla: "31–60 Days" },
+  { id: "SEC-04", domain: "7. SecOps, Network & Resilience", stage: "Stage 2: Technical & Risk", title: "Tested Incident Response Plan (IRP) & Breach Notification", question: "Do you have a tested Incident Response Plan with playbooks and regulatory breach notification SLAs (PDPL/CBE/FRA/EG-CERT)?", reg: "ISO 27035 | NIST SP 800-61 | Egypt Law 151/2020", grc: "Incident Response Plan (IRP) & Tabletop Exercise Kit", tech: "RDC Managed Incident Response (IR) Retainer", mitigation: "Publish an Incident Response Plan with severity playbooks, 72-hour regulatory notification templates, and semi-annual tabletop drills.", sla: "0–30 Days" },
+  { id: "SEC-05", domain: "7. SecOps, Network & Resilience", stage: "Stage 2: Technical & Risk", title: "Business Impact Analysis (BIA), Immutable Backups & DR Drills", question: "Have you defined RTO/RPO via a BIA, deployed immutable 3-2-1 backups, and executed live DR failover tests within 12 months?", reg: "ISO 22301:2019 | ISO 27002 A.5.29–30 & A.8.13", grc: "BIA, Business Continuity Plan (BCP) & DRP", tech: "RDC Disaster Recovery as a Service (DRaaS)", mitigation: "Complete a formal BIA, implement immutable/air-gapped backups, and execute semi-annual live DR failover drills with documented recovery validation.", sla: "31–60 Days" },
+
+  { id: "TPR-01", domain: "8. Third-Party Risk & People", stage: "Stage 1: Scoping", title: "Third-Party Risk Management (TPRM) & Vendor Assessments", question: "Are critical IT, cloud, and software suppliers tiered by risk, bound by security SLAs, and assessed prior to onboarding and annually?", reg: "ISO 27002 A.5.19–22 | NIST SP 800-161 | CBE Outsourcing", grc: "TPRM Policy, Vendor Tiering & Assessment Kit", tech: "RDC Managed Threat Intel (SOCRadar) & TPRM", mitigation: "Establish a Vendor Risk Register tiering third parties by access criticality, enforcing security addenda, and running annual security reviews.", sla: "61–90 Days" },
+  { id: "TPR-02", domain: "8. Third-Party Risk & People", stage: "Stage 1: Scoping", title: "External Attack Surface & Supply-Chain Threat Monitoring", question: "Do you continuously monitor leaked credentials, exposed external assets, brand impersonation, and vendor breaches?", reg: "NIST CSF 2.0 ID.RA & DE.CM | ISO 27002 A.5.7", grc: "Threat Intelligence & Attack Surface SOP", tech: "RDC Managed Digital Risk Protection (SOCRadar)", mitigation: "Deploy continuous external attack surface monitoring (EASM) and dark-web credential alerting integrated into SOC incident workflows.", sla: "31–60 Days" },
+  { id: "TPR-03", domain: "8. Third-Party Risk & People", stage: "Stage 1: Scoping", title: "Role-Based Security Awareness & Phishing Simulations", question: "Do all staff complete onboarding/annual security awareness training and phishing simulations with tracked completion KPIs?", reg: "ISO 27001 Cl. 7.3 | ISO 27002 A.6.3 | PCI DSS Req. 12.6", grc: "Security Awareness Program & Training KPI Tracker", tech: "RDC Managed Phishing & Awareness Campaigns", mitigation: "Launch mandatory onboarding and annual awareness training, developer secure-coding modules, and quarterly phishing simulations.", sla: "31–60 Days" },
+  { id: "TPR-04", domain: "8. Third-Party Risk & People", stage: "Stage 1: Scoping", title: "Physical & Environmental Security Controls (Data Center / Rooms)", question: "Are server rooms and data centers protected by biometric/badge access, CCTV retention, fire suppression, and redundant power/cooling?", reg: "ISO 27002 A.7.1–7.14 | PCI DSS Req. 9 | TIA-942", grc: "Physical Security Policy & Visitor Access SOP", tech: "RDC Tier III Certified Colocation & Hosting", mitigation: "Enforce dual-factor physical access logs, 90-day CCTV retention, environmental sensors, or migrate server rooms to RDC's Tier III certified facilities.", sla: "31–60 Days" }
+];
+
+const STORAGE_KEY = "rdc_grc_portal_v4_clean";
+let appState = { profile: {}, answers: {} };
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(function() { el.classList.remove("show"); }, 2600);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) appState = JSON.parse(raw);
+  } catch (e) {}
+  if (!appState.answers) appState.answers = {};
+  if (!appState.profile) appState.profile = {};
+  CONTROLS.forEach(function(c) {
+    if (!appState.answers[c.id]) {
+      appState.answers[c.id] = { status: "NOT_ASSESSED", findings: "", customMitigation: "", owner: "", open: false };
+    }
+  });
+}
+
+function saveState() {
+  appState.profile = {
+    clientName: document.getElementById("clientName").value,
+    clientRegulator: document.getElementById("clientRegulator").value,
+    clientStandards: document.getElementById("clientStandards").value,
+    clientSponsor: document.getElementById("clientSponsor").value,
+    clientFootprint: document.getElementById("clientFootprint").value,
+    rdcLead: document.getElementById("rdcLead").value
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+function applyProfileToDOM() {
+  const p = appState.profile || {};
+  if (p.clientName !== undefined) document.getElementById("clientName").value = p.clientName;
+  if (p.clientRegulator !== undefined) document.getElementById("clientRegulator").value = p.clientRegulator;
+  if (p.clientStandards !== undefined) document.getElementById("clientStandards").value = p.clientStandards;
+  if (p.clientSponsor !== undefined) document.getElementById("clientSponsor").value = p.clientSponsor;
+  if (p.clientFootprint !== undefined) document.getElementById("clientFootprint").value = p.clientFootprint;
+  if (p.rdcLead !== undefined) document.getElementById("rdcLead").value = p.rdcLead;
+}
+
+function getStatusDisplay(st) {
+  if (st === "COMPLIANT") return { label: "Compliant (100%)", cls: "st-comp" };
+  if (st === "PARTIAL") return { label: "Partial (50%)", cls: "st-part" };
+  if (st === "GAP") return { label: "Non-Compliant / Gap (0%)", cls: "st-gap" };
+  if (st === "NA") return { label: "Not Applicable", cls: "" };
+  return { label: "Click Bar to Assess", cls: "" };
+}
+
+function toggleSingleBar(id) {
+  appState.answers[id].open = !appState.answers[id].open;
+  saveState();
+  const card = document.getElementById("card-" + id);
+  if (card) card.classList.toggle("open", appState.answers[id].open);
+}
+
+function toggleAllBars(openFlag) {
+  CONTROLS.forEach(function(c) { appState.answers[c.id].open = openFlag; });
+  saveState();
+  renderList();
+}
+
+function setControlStatus(id, val, ev) {
+  if (ev) ev.stopPropagation();
+  appState.answers[id].status = val;
+  appState.answers[id].open = true;
+  saveState();
+  renderList();
+  recalculateAll();
+}
+
+function updateControlText(id, field, val) {
+  appState.answers[id][field] = val;
+  saveState();
+  recalculateAll();
+}
+
+function renderList() {
+  const domF = document.getElementById("filterDomain").value;
+  const stageF = document.getElementById("filterStage").value;
+  const statF = document.getElementById("filterStatus").value;
+  const qF = document.getElementById("filterSearch").value.trim().toLowerCase();
+
+  const container = document.getElementById("questionsList");
+  const visible = CONTROLS.filter(function(c) {
+    const ans = appState.answers[c.id];
+    if (domF !== "ALL" && c.domain !== domF) return false;
+    if (stageF !== "ALL" && c.stage !== stageF) return false;
+    if (statF !== "ALL" && ans.status !== statF) return false;
+    if (qF && (c.id + " " + c.title + " " + c.question + " " + c.reg + " " + c.tech + " " + c.grc).toLowerCase().indexOf(qF) === -1) return false;
+    return true;
+  });
+
+  if (visible.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No GRC requirements match the active filters.</div>';
+    return;
+  }
+
+  container.innerHTML = visible.map(function(c) {
+    const ans = appState.answers[c.id];
+    const disp = getStatusDisplay(ans.status);
+    const safeOwner = (ans.owner || "").replace(/"/g, "&quot;");
+    return (
+      '<div class="q-item ' + disp.cls + ' ' + (ans.open ? 'open' : '') + '" id="card-' + c.id + '">' +
+        '<div class="q-bar" onclick="toggleSingleBar(\'' + c.id + '\')">' +
+          '<div class="q-bar-left">' +
+            '<span class="tag-id">' + c.id + '</span>' +
+            '<span class="tag-dom">' + c.domain + '</span>' +
+            '<span class="tag-stage">' + c.stage + '</span>' +
+            '<span class="q-title">' + c.title + '</span>' +
+          '</div>' +
+          '<div class="q-bar-right">' +
+            '<span class="pill-status">' + disp.label + '</span>' +
+            '<span class="arrow">&#9660;</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="q-body">' +
+          '<div class="q-question-full"><strong>Assessment Question:</strong> ' + c.question + '</div>' +
+          '<div class="q-reg-line"><strong>Frameworks &amp; Laws:</strong> ' + c.reg + ' &nbsp;|&nbsp; <strong>GRC Deliverable:</strong> ' + c.grc + ' &nbsp;|&nbsp; <strong>RDC Solution:</strong> ' + c.tech + '</div>' +
+          '<div class="choice-row">' +
+            '<button type="button" class="c-btn ' + (ans.status === 'COMPLIANT' ? 'sel-comp' : '') + '" onclick="setControlStatus(\'' + c.id + '\', \'COMPLIANT\', event)">' +
+              '&#10004; Compliant (100%)' +
+              '<small>Policy approved &amp; evidence verified</small>' +
+            '</button>' +
+            '<button type="button" class="c-btn ' + (ans.status === 'PARTIAL' ? 'sel-part' : '') + '" onclick="setControlStatus(\'' + c.id + '\', \'PARTIAL\', event)">' +
+              '&#9888; Partial (50%)' +
+              '<small>Draft policy or partial scope coverage</small>' +
+            '</button>' +
+            '<button type="button" class="c-btn ' + (ans.status === 'GAP' ? 'sel-gap' : '') + '" onclick="setControlStatus(\'' + c.id + '\', \'GAP\', event)">' +
+              '&#10006; Non-Compliant / Gap (0%)' +
+              '<small>Missing control or audit deficiency</small>' +
+            '</button>' +
+            '<button type="button" class="c-btn ' + (ans.status === 'NA' ? 'sel-na' : '') + '" onclick="setControlStatus(\'' + c.id + '\', \'NA\', event)">' +
+              '&mdash; Not Applicable' +
+              '<small>Outside legal or technical boundary</small>' +
+            '</button>' +
+          '</div>' +
+          '<div class="inputs-row">' +
+            '<div class="in-group">' +
+              '<label>Open Field 1: Current State, Tools &amp; Gap Findings</label>' +
+              '<textarea oninput="updateControlText(\'' + c.id + '\', \'findings\', this.value)" placeholder="Write client answers, existing tools, or audit observations...">' + (ans.findings || "") + '</textarea>' +
+            '</div>' +
+            '<div class="in-group">' +
+              '<label>Open Field 2: Custom Mitigation Action (Optional Override)</label>' +
+              '<textarea oninput="updateControlText(\'' + c.id + '\', \'customMitigation\', this.value)" placeholder="Leave blank to auto-generate standard RDC remediation action...">' + (ans.customMitigation || "") + '</textarea>' +
+            '</div>' +
+            '<div class="in-group">' +
+              '<label>Assigned Control Owner</label>' +
+              '<input type="text" oninput="updateControlText(\'' + c.id + '\', \'owner\', this.value)" placeholder="e.g., CISO / IT Ops / Legal" value="' + safeOwner + '" />' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+function recalculateAll() {
+  let assessed = 0, applicable = 0, pts = 0, critCount = 0, partCount = 0;
+  const domains = [];
+  CONTROLS.forEach(function(c) {
+    if (domains.indexOf(c.domain) === -1) domains.push(c.domain);
+  });
+
+  const domStats = {};
+  domains.forEach(function(d) { domStats[d] = { earned: 0, max: 0 }; });
+
+  const gapsList = [];
+
+  CONTROLS.forEach(function(c) {
+    const ans = appState.answers[c.id];
+    if (ans.status !== "NOT_ASSESSED") assessed++;
+
+    if (ans.status === "COMPLIANT") {
+      applicable++;
+      pts += 100;
+      domStats[c.domain].earned += 100;
+      domStats[c.domain].max += 100;
+    } else if (ans.status === "PARTIAL") {
+      applicable++;
+      pts += 50;
+      partCount++;
+      domStats[c.domain].earned += 50;
+      domStats[c.domain].max += 100;
+      gapsList.push({ ctrl: c, ans: ans, sev: "HIGH (Partial)", sevCls: "p-high" });
+    } else if (ans.status === "GAP") {
+      applicable++;
+      critCount++;
+      domStats[c.domain].max += 100;
+      gapsList.push({ ctrl: c, ans: ans, sev: "CRITICAL (Gap)", sevCls: "p-crit" });
+    }
+  });
+
+  const scorePct = applicable > 0 ? Math.round(pts / applicable) : 0;
+  let tier = "Awaiting Assessment";
+  let tierColor = "var(--navy-med)";
+  if (applicable > 0) {
+    if (scorePct >= 85) { tier = "Level 4–5: Audit-Ready / Optimized"; tierColor = "var(--green)"; }
+    else if (scorePct >= 60) { tier = "Level 3: Defined (Targeted Gaps)"; tierColor = "var(--blue)"; }
+    else if (scorePct >= 35) { tier = "Level 2: Developing (Moderate Risk)"; tierColor = "var(--amber)"; }
+    else { tier = "Level 1: Initial / High Regulatory Risk"; tierColor = "var(--red)"; }
+  }
+
+  document.getElementById("kpiTotal").textContent = CONTROLS.length;
+  document.getElementById("kpiAssessed").textContent = assessed;
+  document.getElementById("kpiScore").textContent = scorePct + "%";
+  document.getElementById("kpiGaps").textContent = critCount + partCount;
+  const badge = document.getElementById("liveRatingBadge");
+  badge.textContent = tier;
+  badge.style.color = tierColor;
+
+  const barsHtml = domains.map(function(d) {
+    const pct = domStats[d].max > 0 ? Math.round((domStats[d].earned / domStats[d].max) * 100) : 0;
+    return (
+      '<div class="dbar">' +
+        '<div class="dbar-top"><span>' + d + '</span><span>' + pct + '%</span></div>' +
+        '<div class="dbar-bg"><div class="dbar-fill" style="width:' + pct + '%"></div></div>' +
+      '</div>'
+    );
+  }).join("");
+  document.getElementById("liveDomainBars").innerHTML = barsHtml;
+
+  document.getElementById("resScore").textContent = scorePct + "%";
+  const resMat = document.getElementById("resMaturity");
+  resMat.textContent = tier;
+  resMat.style.color = tierColor;
+  document.getElementById("resCrit").textContent = critCount;
+  document.getElementById("resPart").textContent = partCount;
+  document.getElementById("resDomainBreakdown").innerHTML = barsHtml;
+
+  gapsList.sort(function(a, b) { return a.ans.status === "GAP" ? -1 : 1; });
+  const tbody = document.getElementById("mitigationBody");
+  if (gapsList.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No gaps recorded yet. Expand any control bar in Tab 1 and select <strong>Partial</strong> or <strong>Non-Compliant / Gap</strong> to generate the remediation roadmap.</td></tr>';
+  } else {
+    tbody.innerHTML = gapsList.map(function(g) {
+      const finding = (g.ans.findings && g.ans.findings.trim()) ? g.ans.findings : "Gap identified during discovery assessment.";
+      const action = (g.ans.customMitigation && g.ans.customMitigation.trim()) ? g.ans.customMitigation : g.ctrl.mitigation;
+      const owner = g.ans.owner ? '<br><small style="color:var(--navy-med); font-weight:700;">Owner: ' + g.ans.owner + '</small>' : "";
+      return (
+        '<tr>' +
+          '<td><strong>' + g.ctrl.id + '</strong></td>' +
+          '<td><span class="badge-prio ' + g.sevCls + '">' + g.sev + '</span></td>' +
+          '<td><strong>' + g.ctrl.title + '</strong><br><small style="color:var(--muted);">' + g.ctrl.domain + '</small></td>' +
+          '<td>' + finding + owner + '</td>' +
+          '<td>' + action + '</td>' +
+          '<td><strong>' + g.ctrl.tech + '</strong><br><small style="color:var(--amber); font-weight:700;">SLA: ' + g.ctrl.sla + '</small></td>' +
+        '</tr>'
+      );
+    }).join("");
+  }
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-pane").forEach(function(p) { p.classList.remove("active"); });
+  document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  document.getElementById(tabId).classList.add("active");
+  const btn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+  if (btn) btn.classList.add("active");
+  recalculateAll();
+}
+
+function openResultsTab() {
+  switchTab("tab-results");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function loadSampleDemo() {
+  document.getElementById("clientName").value = "Nile FinTech & Consumer Finance S.A.E.";
+  document.getElementById("clientRegulator").value = "FRA & Egypt PDPL Law 151/2020";
+  document.getElementById("clientStandards").value = "ISO/IEC 27001:2022 & FRA Cloud Controls";
+  document.getElementById("clientSponsor").value = "Chief Information Officer (CIO)";
+  document.getElementById("clientFootprint").value = "Net-New Prospect";
+
+  const sampleGaps = {
+    "GOV-01": { status: "PARTIAL", findings: "CIO oversees IT security informally; no Board-approved GRC Charter.", owner: "CIO" },
+    "GOV-02": { status: "GAP", findings: "Policies outdated since 2022; missing Incident Response and Data Classification policies.", owner: "GRC Lead" },
+    "REG-01": { status: "GAP", findings: "No formal compliance register mapping Egypt Law 151/2020 and Law 175/2018.", owner: "Legal & Compliance" },
+    "RSK-01": { status: "GAP", findings: "No 5x5 risk register or executive-approved risk appetite thresholds.", owner: "Risk Manager" },
+    "IAM-02": { status: "GAP", findings: "Shared administrator passwords on production databases; no PAM vaulting.", owner: "IT Infrastructure" },
+    "DAT-01": { status: "GAP", findings: "Customer National IDs and financial records lack DLP classification and controls.", owner: "InfoSec" },
+    "DAT-02": { status: "PARTIAL", findings: "Analytics database hosted outside Egypt; requires sovereign cloud migration for FRA.", owner: "Cloud Ops" },
+    "SEC-02": { status: "GAP", findings: "No 24/7 SOC monitoring; local logs retained for 14 days only.", owner: "SecOps" },
+    "SEC-05": { status: "PARTIAL", findings: "Local backups exist, but no automated off-site DR failover test completed.", owner: "IT Operations" }
+  };
+
+  CONTROLS.forEach(function(c) {
+    if (sampleGaps[c.id]) {
+      appState.answers[c.id] = { status: sampleGaps[c.id].status, findings: sampleGaps[c.id].findings, customMitigation: "", owner: sampleGaps[c.id].owner, open: true };
+    } else {
+      appState.answers[c.id] = { status: "COMPLIANT", findings: "Control verified during discovery workshop.", customMitigation: "", owner: "IT / Security", open: false };
+    }
+  });
+
+  saveState();
+  renderList();
+  recalculateAll();
+  showToast("Sample BFSI audit loaded!");
+}
+
+function downloadFile(content, mime, filename) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportCSVReport() {
+  const rows = [["Control ID", "Domain", "Stage", "Title", "Status", "Findings", "Mitigation Action", "RDC Solution", "Timeline", "Owner"]];
+  CONTROLS.forEach(function(c) {
+    const a = appState.answers[c.id];
+    rows.push([c.id, c.domain, c.stage, c.title, a.status, a.findings || "", a.customMitigation || c.mitigation, c.tech, c.sla, a.owner || ""]);
+  });
+  const csv = rows.map(function(r) {
+    return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+  }).join("\n");
+  downloadFile(csv, "text/csv;charset=utf-8;", "RDC_GRC_Assessment_Report.csv");
+  showToast("CSV report downloaded!");
+}
+
+function exportJSONBackup() {
+  saveState();
+  downloadFile(JSON.stringify(appState, null, 2), "application/json", "RDC_GRC_Assessment_Backup.json");
+  showToast("JSON backup downloaded!");
+}
+
+function importJSONBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed && parsed.answers) {
+        appState = parsed;
+        saveState();
+        applyProfileToDOM();
+        renderList();
+        recalculateAll();
+        showToast("JSON assessment imported!");
+      }
+    } catch (err) {
+      alert("Invalid JSON file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetPortal() {
+  if (!confirm("Clear all selections, written notes, and scores?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appState = { profile: {}, answers: {} };
+  ["clientName", "clientRegulator", "clientStandards", "clientSponsor"].forEach(function(id) {
+    document.getElementById(id).value = "";
+  });
+  loadState();
+  renderList();
+  recalculateAll();
+  showToast("Assessment reset.");
+}
+
+function copyMitigationPlan() {
+  const name = document.getElementById("clientName").value || "Client Organization";
+  const score = document.getElementById("resScore").textContent;
+  const mat = document.getElementById("resMaturity").textContent;
+  let txt = "RAYA DATA CENTER — GRC ASSESSMENT SCORE & MITIGATION PLAN\nClient: " + name + "\nFinal Compliance Score: " + score + " (" + mat + ")\n\nPRIORITIZED REMEDIATION ROADMAP:\n";
+  CONTROLS.forEach(function(c) {
+    const a = appState.answers[c.id];
+    if (a.status === "GAP" || a.status === "PARTIAL") {
+      txt += "\n[" + c.id + "] " + c.title + " (" + a.status + ")\n- Gap/Notes: " + (a.findings || "Identified during assessment") + "\n- Mitigation: " + (a.customMitigation || c.mitigation) + "\n- RDC Solution & SLA: " + c.tech + " (" + c.sla + ")\n";
+    }
+  });
+  navigator.clipboard.writeText(txt).then(function() { showToast("Mitigation plan copied to clipboard!"); });
+}
+
+// Initialize immediately on load
+(function initPortal() {
+  loadState();
+  const domSel = document.getElementById("filterDomain");
+  const seen = {};
+  CONTROLS.forEach(function(c) {
+    if (!seen[c.domain]) {
+      seen[c.domain] = true;
+      const opt = document.createElement("option");
+      opt.value = c.domain;
+      opt.textContent = c.domain;
+      domSel.appendChild(opt);
+    }
+  });
+  applyProfileToDOM();
+  renderList();
+  recalculateAll();
+})();
+</script>
+</body>
+</html>
